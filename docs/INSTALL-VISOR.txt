@@ -1,0 +1,25 @@
+Visor Camera for VLC 3.0.24 (Windows x64)
+
+1. Close VLC and extract this ZIP.
+2. Copy the plugins and lua folders into the folder containing vlc.exe.
+   Merge the folders with VLC's existing folders.
+3. Enable Native Video Output in Visor, connect the goggles over USB
+   networking, and close FFplay if it has the feed open.
+4. Start VLC and select View > Open Visor Camera.
+
+The default endpoint is 192.168.60.2:9100. To override it for an individual
+connection, open visor://IP:PORT from Media > Open Network Stream.
+The menu action uses software decoding and a 100 ms network cache, based on
+the working Windows playback configuration. Frame rate, resolution and
+aspect ratio are determined automatically.
+
+If the menu appears but VLC cannot open visor://, confirm that VLC is
+3.0.24 for Windows x64 and the DLL is under plugins/access. On a fresh
+machine the x64 Microsoft Visual C++ Redistributable may be required.
+
+To remove the plugin, close VLC and remove only these two files:
+  plugins/access/libaccess_visor_plugin.dll
+  lua/extensions/visor-camera.lua
+
+This package's source license and third-party notices are in LICENSE and
+THIRD_PARTY_NOTICES.md.

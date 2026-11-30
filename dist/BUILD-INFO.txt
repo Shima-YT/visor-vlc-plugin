@@ -1,0 +1,14 @@
+Visor Camera for VLC 3.0.24 â€” Windows x64 package
+
+Source revision: v1.0.0
+Source archive: https://github.com/Shima-YT/visor-vlc-plugin/archive/refs/tags/v1.0.0.zip
+Build configuration: Release, x64
+Compiler: Visual Studio 18 2026 (MSVC)
+CMake: 4.4.5
+VLC SDK/runtime target: VLC 3.0.24
+
+SHA-256
+  plugins/access/libaccess_visor_plugin.dll
+    9e296ba5991643068f0f13251f0bb8de9983384378360ad5f65c8b3ef7edbd58
+  lua/extensions/visor-camera.lua
+    269bd9e928697d77b6bc53209af485c2ed0652671fbf11bb54e0f2faa817b7fc

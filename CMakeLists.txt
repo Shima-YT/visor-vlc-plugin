@@ -1,4 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
+# Ignored on Windows.
+set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Oldest supported macOS version")
 project(vlc-visor-plugin LANGUAGES C CXX)
 # SPDX-License-Identifier: GPL-3.0-only
 
@@ -33,6 +35,10 @@ endif()
 # The VLC module requires headers and libvlccore from the exact VLC version
 # used at runtime. See docs/BUILD.md.
 set(VLC_SDK_DIR "" CACHE PATH "VLC plugin SDK (contains include/vlc/plugins and lib)")
+if(APPLE)
+    include(cmake/macos.cmake)
+    return()
+endif()
 find_path(VLC_PLUGIN_INCLUDE_DIR
     NAMES vlc_plugin.h
     HINTS "${VLC_SDK_DIR}/include/vlc/plugins" "${VLC_SDK_DIR}/include/vlc"

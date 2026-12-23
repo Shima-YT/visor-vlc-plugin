@@ -23,11 +23,12 @@ local function playback_options()
     if is_windows then
         table.insert(options, ":avcodec-threads=1")
     else
-        -- On macOS VLC prefers VideoToolbox, which stalls on this stream
-        -- ("buffer deadlock prevented").
+        -- On macOS VLC prefers VideoToolbox, which shows no picture when it
+        -- joins a stream that refreshes gradually instead of sending keyframes.
         table.insert(options, ":codec=avcodec")
-        -- One thread is close to its limit with H.265 at 120 fps.
-        table.insert(options, ":avcodec-threads=4")
+        -- One thread is too slow for heavy H.265 at 120 fps. Each extra thread
+        -- holds back one more picture, so use no more than needed.
+        table.insert(options, ":avcodec-threads=2")
     end
     return options
 end

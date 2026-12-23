@@ -28,6 +28,26 @@ int codec_to_int(Codec codec) {
     return codec == Codec::H264 ? 1 : codec == Codec::H265 ? 2 : 0;
 }
 
+// The goggles can change codec without closing the connection. These header
+// bytes are not used by the other codec, and the SPS must also decode.
+Codec codec_change(const Nal &nal, Codec current) {
+    const auto &bytes = nal.bytes;
+    if (bytes.size() < 3) return Codec::Unknown;
+    if (current == Codec::H264 && bytes[0] == 0x42 && bytes[1] == 0x01
+        && parse_sps_h265(bytes.data(), bytes.size()))
+        return Codec::H265;
+    if (current == Codec::H265 && (bytes[0] == 0x67 || bytes[0] == 0x47 || bytes[0] == 0x27)
+        && parse_sps_h264(bytes.data(), bytes.size()))
+        return Codec::H264;
+    return Codec::Unknown;
+}
+
+Nal reread(const std::vector<uint8_t> &bytes, Codec codec) {
+    std::vector<uint8_t> framed{0x00, 0x00, 0x01};
+    framed.insert(framed.end(), bytes.begin(), bytes.end());
+    return split_annexb(framed.data(), framed.size(), codec).front();
+}
+
 } // namespace
 
 struct visor_session {
@@ -40,6 +60,7 @@ struct visor_session {
     std::deque<std::pair<std::vector<uint8_t>, bool>> ready;  // au, keyframe
     std::vector<uint8_t> current;    // handed out to the caller, kept alive
     std::vector<uint8_t> codec_probe;
+    std::vector<uint8_t> previous_vps;  // HEVC VPS seen while decoding H.264
     std::vector<uint8_t> extradata;  // parameter sets we report
 
     bool prepend_reference_sets = false;
@@ -155,7 +176,25 @@ visor_status visor_read(visor_session *session, const uint8_t **data, size_t *si
         }
 
         session->splitter.feed(chunk, chunk_size, [session, &sink](const Nal &nal) {
-            session->assembler.add(nal, sink);
+            const Codec changed = codec_change(nal, session->splitter.codec());
+            if (changed == Codec::Unknown) {
+                if (nal.codec == Codec::H264 && nal.bytes.size() > 2
+                    && nal.bytes[0] == 0x40 && nal.bytes[1] == 0x01) {
+                    session->previous_vps = nal.bytes;
+                    return;
+                }
+                session->assembler.add(nal, sink);
+                return;
+            }
+            session->splitter.set_codec(changed);
+            session->assembler = AccessUnitAssembler();
+            session->ready.clear();
+            session->extradata.clear();
+            session->seen_keyframe = false;
+            if (changed == Codec::H265 && !session->previous_vps.empty())
+                session->assembler.add(reread(session->previous_vps, changed), sink);
+            session->previous_vps.clear();
+            session->assembler.add(reread(nal.bytes, changed), sink);
         });
         session->codec_probe.clear();
 

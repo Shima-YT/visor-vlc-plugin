@@ -21,3 +21,18 @@ cmake --install build --config Release --prefix package
 
 Copy the plugins and lua folders from package into VLC as described in
 [Install](../README.md#install). The DLL is also available in build/Release.
+
+## macOS
+
+You need the Xcode command line tools, CMake 3.16 or newer, VLC in
+`/Applications`, and the extracted
+[VLC source](https://download.videolan.org/pub/videolan/vlc/) of the same
+version. VLC itself does not have to be compiled.
+
+```sh
+cmake -S . -B build -DVLC_SDK_DIR=/path/to/vlc-3.0.24
+cmake --build build
+```
+
+The result is `build/libaccess_visor_plugin.dylib`, with an ad-hoc signature.
+See [INSTALL-VISOR-macOS.txt](INSTALL-VISOR-macOS.txt) to install it.

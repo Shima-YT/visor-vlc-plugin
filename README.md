@@ -5,7 +5,8 @@ Native Video Output. It connects over the goggles' USB network connection and
 passes the H.264 or H.265 video stream to VLC for playback.
 
 The packaged plugin is for **VLC 3.0.24 on Windows 64-bit**. It may not work
-with other VLC versions. The plugin does not turn on video output in Visor; you
+with other VLC versions. On a Mac with Apple Silicon, the plugin can be
+[built from source](#macos). The plugin does not turn on video output in Visor; you
 need to enable that on the goggles first. Only one viewer can use the feed at a
 time.
 
@@ -28,6 +29,14 @@ If **Open Visor Camera** does not appear under **View**, check that both plugin
 files were copied into VLC's folders and that you are running VLC 3.0.24
 64-bit. A fresh Windows installation may also need the x64 Microsoft Visual
 C++ Redistributable.
+
+## macOS
+
+macOS support is new and has no prebuilt package yet. See the
+[build instructions](docs/BUILD.md#macos) and the
+[installation steps](docs/INSTALL-VISOR-macOS.txt). macOS has no built-in driver
+for the goggles' USB network, so a separate USB network (RNDIS) bridge is also
+required.
 
 ## Uninstall
 

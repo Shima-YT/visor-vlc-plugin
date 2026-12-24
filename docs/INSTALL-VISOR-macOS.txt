@@ -1,0 +1,34 @@
+Visor Camera for VLC on macOS (Apple Silicon)
+
+macOS support is new. Live video from the Goggles 3 has been seen in VLC on
+one Mac. Latency, long sessions and H.265 at 120 fps have not been tested yet.
+
+The goggles send video over a USB network connection (RNDIS). macOS has no
+built-in RNDIS driver, so you need a separate USB-RNDIS bridge that gives the
+Mac the address 192.168.60.1. This plugin does not include one. Check it with:
+  ping -c 2 192.168.60.2
+
+INSTALL
+
+VLC on macOS loads plugins only from inside VLC.app. Adding files there breaks
+the seal of VLC's code signature, and a VLC update removes them.
+
+1. Quit VLC.
+2. Copy libaccess_visor_plugin.dylib to
+     /Applications/VLC.app/Contents/MacOS/plugins/
+   and visor-camera.lua to
+     /Applications/VLC.app/Contents/MacOS/share/lua/extensions/
+3. If you downloaded the plugin, remove the quarantine flag:
+     xattr -d com.apple.quarantine /Applications/VLC.app/Contents/MacOS/plugins/libaccess_visor_plugin.dylib
+4. Enable Native Video Output in Visor and close any other viewer.
+5. Open VLC. In the menu bar, select VLC > Extensions > Open Visor Camera.
+
+The default address is 192.168.60.2:9100. To use another one, select
+File > Open Network and enter visor://IP:PORT.
+
+If the plugin does not load, quit VLC and run this once:
+  /Applications/VLC.app/Contents/MacOS/VLC --reset-plugins-cache
+
+UNINSTALL
+
+Quit VLC and delete the two files copied in step 2.

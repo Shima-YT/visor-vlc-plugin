@@ -35,8 +35,8 @@ C++ Redistributable.
 macOS support is new and has no prebuilt package yet. See the
 [build instructions](docs/BUILD.md#macos) and the
 [installation steps](docs/INSTALL-VISOR-macOS.txt). macOS has no built-in driver
-for the goggles' USB network, so a separate USB network (RNDIS) bridge is also
-required.
+for the goggles' USB network, so you also need the USB bridge from
+[Visor-OBS](https://github.com/Visor-Mods/Visor-OBS/blob/main/INSTALL-macOS.md).
 
 ## Uninstall
 

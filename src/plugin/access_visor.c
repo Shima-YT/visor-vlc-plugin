@@ -70,6 +70,7 @@ vlc_module_end()
 struct demux_sys_t {
     visor_session *session;
     es_out_id_t *video;
+    int codec;
     unsigned fps;
     mtime_t last_pts;
     mtime_t frame_interval;
@@ -151,12 +152,17 @@ static int Demux(demux_t *demux)
 
     UpdateCadence(demux, now);
 
-    if (sys->video == NULL) {
-        visor_format format;
-        if (!visor_get_format(sys->session, &format) ||
-            (format.codec != 1 && format.codec != 2))
-            return VLC_DEMUXER_SUCCESS;
+    visor_format format;
+    if (!visor_get_format(sys->session, &format) ||
+        (format.codec != 1 && format.codec != 2))
+        return VLC_DEMUXER_SUCCESS;
+    if (sys->video != NULL && format.codec != sys->codec) {
+        msg_Info(demux, "visor: stream codec changed");
+        es_out_Del(demux->out, sys->video);
+        sys->video = NULL;
+    }
 
+    if (sys->video == NULL) {
         es_format_t es;
         es_format_Init(&es, VIDEO_ES, format.codec == 2 ? VLC_CODEC_HEVC : VLC_CODEC_H264);
         es.b_packetized = true;
@@ -178,6 +184,7 @@ static int Demux(demux_t *demux)
         es_format_Clean(&es);
         if (sys->video == NULL)
             return VLC_DEMUXER_EGENERIC;
+        sys->codec = format.codec;
         msg_Info(demux, "visor: sending packetized %s %ux%u directly to VLC",
                  format.codec == 2 ? "HEVC" : "H.264", format.width, format.height);
     }

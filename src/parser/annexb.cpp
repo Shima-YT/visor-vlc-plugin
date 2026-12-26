@@ -28,7 +28,7 @@ public:
     uint32_t ue() {
         unsigned zeros = 0;
         while (u(1) == 0) {
-            if (++zeros > 32) throw std::out_of_range("exp-golomb");
+            if (++zeros > 31) throw std::out_of_range("exp-golomb");
         }
         return zeros ? ((1u << zeros) - 1u + u(zeros)) : 0u;
     }

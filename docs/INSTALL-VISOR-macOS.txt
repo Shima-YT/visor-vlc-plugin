@@ -4,9 +4,10 @@ macOS support is new. Live video from the Goggles 3 has been seen in VLC on
 one Mac. Latency, long sessions and H.265 at 120 fps have not been tested yet.
 
 The goggles send video over a USB network connection (RNDIS). macOS has no
-built-in RNDIS driver, so you need a separate USB-RNDIS bridge that gives the
-Mac the address 192.168.60.1. This plugin does not include one. Check it with:
-  ping -c 2 192.168.60.2
+built-in RNDIS driver, so you also need the USB bridge from the macOS package
+of Visor-OBS. OBS itself is not needed. Follow steps 1 and 3 of this guide, and
+keep the bridge window open while you watch:
+  https://github.com/Visor-Mods/Visor-OBS/blob/main/INSTALL-macOS.md
 
 INSTALL
 
